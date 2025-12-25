@@ -1,0 +1,5 @@
+{
+  "name": "Smart Campus Attendance",
+  "description": "A modern web application for students to log attendance directly into a Google Spreadsheet, featuring AI-powered personalized greetings and real-time status tracking.",
+  "requestFramePermissions": []
+}
