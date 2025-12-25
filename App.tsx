@@ -19,10 +19,22 @@ const App: React.FC = () => {
     }
   }, []);
 
+  const getTodayString = () => new Date().toISOString().split('T')[0];
+
   const handleAttendance = async (name: string, studentId: string) => {
+    const today = getTodayString();
+    
+    // Check if this specific student ID already attended today on this device
+    const lastAttendanceDate = localStorage.getItem(`attended_date_${studentId}`);
+    
+    if (lastAttendanceDate === today) {
+      setStatus(AttendanceStatus.ALREADY_ATTENDED);
+      setTimeout(() => setStatus(AttendanceStatus.IDLE), 5000);
+      return;
+    }
+
     setStatus(AttendanceStatus.SUBMITTING);
     
-    // Parallel tasks: AI greeting and Sheet submission
     try {
       const [greeting, success] = await Promise.all([
         getAIGreeting(name),
@@ -33,19 +45,23 @@ const App: React.FC = () => {
         setAiGreeting(greeting);
         setStatus(AttendanceStatus.SUCCESS);
         
-        // Add to local history
+        // Save to local storage for duplication check
+        localStorage.setItem(`attended_date_${studentId}`, today);
+        
+        // Add to recent activity UI
         const newRecord: AttendanceRecord = {
           id: Date.now().toString(),
           name,
           studentId,
-          timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+          timestamp: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+          date: today
         };
         
         const updatedRecords = [newRecord, ...recentRecords].slice(0, 5);
         setRecentRecords(updatedRecords);
         localStorage.setItem('attendance_history', JSON.stringify(updatedRecords));
 
-        // Reset to idle after a while
+        // Reset to idle after 10 seconds
         setTimeout(() => {
           setStatus(AttendanceStatus.IDLE);
           setAiGreeting('');
@@ -83,7 +99,7 @@ const App: React.FC = () => {
           <div className="mt-12 w-full animate-in fade-in duration-1000">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
               <span className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
-              최근 출석 기록 (Recent)
+              최근 나의 기록 (My Recent)
             </h3>
             <div className="space-y-3">
               {recentRecords.map((record) => (
@@ -97,8 +113,9 @@ const App: React.FC = () => {
                       <div className="text-xs text-slate-400">{record.studentId}</div>
                     </div>
                   </div>
-                  <div className="text-xs font-medium text-slate-400">
-                    {record.timestamp}
+                  <div className="text-right">
+                    <div className="text-xs font-medium text-slate-600">{record.date}</div>
+                    <div className="text-[10px] text-slate-400">{record.timestamp}</div>
                   </div>
                 </div>
               ))}

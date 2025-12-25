@@ -4,6 +4,7 @@ export interface AttendanceRecord {
   name: string;
   studentId: string;
   timestamp: string;
+  date: string; // YYYY-MM-DD
 }
 
 export interface ApiResponse {
@@ -15,5 +16,6 @@ export enum AttendanceStatus {
   IDLE = 'IDLE',
   SUBMITTING = 'SUBMITTING',
   SUCCESS = 'SUCCESS',
-  ERROR = 'ERROR'
+  ERROR = 'ERROR',
+  ALREADY_ATTENDED = 'ALREADY_ATTENDED'
 }
